@@ -21,8 +21,11 @@ jobs:
       - name: Build
         run: swift build
 
-      # testErrorForInvalidMarkdownMetadata expects URL(string:) to reject an emoji.
-      # Newer Foundation percent-encodes it instead, so the test fails regardless of
-      # this fork's changes. Skipped until the test is updated.
+      # DeploymentTests make real git commits, which need an identity.
+      - name: Configure git
+        run: |
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.com"
+
       - name: Test
-        run: swift test --skip 'ErrorTests.testErrorForInvalidMarkdownMetadata'
+        run: swift test

@@ -48,9 +48,11 @@ final class ErrorTests: PublishTestCase {
     }
 
     func testErrorForInvalidMarkdownMetadata() throws {
+        // A non-numeric port is rejected by every Foundation version. Newer
+        // Foundation percent-encodes most other invalid characters instead.
         let markdown = """
         ---
-        audio.url: 🤷‍♂️
+        audio.url: http://host:port
         ---
         """
 
