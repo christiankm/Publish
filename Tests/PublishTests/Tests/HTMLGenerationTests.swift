@@ -323,4 +323,20 @@ final class HTMLGenerationTests: PublishTestCase {
         let tagDetails = try folder.file(at: "Output/tags/taga/index.html")
         XCTAssertTrue(try tagDetails.readAsString().contains("tagA"))
     }
+
+    func testCanonicalURLsHaveTrailingSlash() throws {
+        let folder = try Folder.createTemporary()
+
+        try publishWebsite(in: folder, using: [
+            .addItem(.stub(withPath: "item")),
+            .generateHTML(withTheme: .foundation)
+        ])
+
+        let index = try folder.file(at: "Output/index.html").readAsString()
+        let item = try folder.file(at: "Output/one/item/index.html").readAsString()
+
+        XCTAssertTrue(index.contains(#"<link rel="canonical" href="https://swiftbysundell.com/"/>"#))
+        XCTAssertTrue(item.contains(#"<link rel="canonical" href="https://swiftbysundell.com/one/item/"/>"#))
+        XCTAssertTrue(item.contains(#"<meta property="og:url" content="https://swiftbysundell.com/one/item/"/>"#))
+    }
 }

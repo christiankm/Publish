@@ -96,6 +96,21 @@ final class RSSFeedGenerationTests: PublishTestCase {
         """))
     }
 
+    func testItemLinkHasTrailingSlashButGuidIsUnchanged() throws {
+        let folder = try Folder.createTemporary()
+
+        try generateFeed(in: folder, content: [
+            "one/item.md": "Body"
+        ])
+
+        let feed = try folder.file(at: "Output/feed.rss").readAsString()
+
+        XCTAssertTrue(feed.contains("<link>https://swiftbysundell.com/one/item/</link>"))
+        XCTAssertTrue(feed.contains("""
+        <guid isPermaLink="true">https://swiftbysundell.com/one/item</guid>
+        """))
+    }
+
     func testCustomItemLink() throws {
         let folder = try Folder.createTemporary()
 

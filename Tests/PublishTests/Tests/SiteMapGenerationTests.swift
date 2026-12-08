@@ -22,6 +22,7 @@ final class SiteMapGenerationTests: PublishTestCase {
         let siteMap = try file.readAsString()
 
         let expectedLocations = [
+            "https://swiftbysundell.com/",
             "https://swiftbysundell.com/one/",
             "https://swiftbysundell.com/one/item/",
             "https://swiftbysundell.com/page/"
@@ -30,6 +31,23 @@ final class SiteMapGenerationTests: PublishTestCase {
         for location in expectedLocations {
             XCTAssertTrue(siteMap.contains("<loc>\(location)</loc>"))
         }
+
+        XCTAssertFalse(siteMap.contains("//</loc>"))
+    }
+
+    func testIndexPageIsFirstInSiteMap() throws {
+        let folder = try Folder.createTemporary()
+
+        try publishWebsite(in: folder, using: [
+            .addItem(.stub(withPath: "item")),
+            .generateSiteMap()
+        ])
+
+        let siteMap = try folder.file(at: "Output/sitemap.xml").readAsString()
+        let index = try XCTUnwrap(siteMap.range(of: "<loc>https://swiftbysundell.com/</loc>"))
+        let section = try XCTUnwrap(siteMap.range(of: "<loc>https://swiftbysundell.com/one/</loc>"))
+
+        XCTAssertLessThan(index.lowerBound, section.lowerBound)
     }
 
     func testExcludingPathsFromSiteMap() throws {
