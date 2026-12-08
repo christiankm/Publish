@@ -43,6 +43,18 @@ final class WebsiteTests: PublishTestCase {
         XCTAssertEqual(website.path(for: tag), "custom/some-tag")
     }
 
+    func testCustomSlugForTag() {
+        website.tagHTMLConfig = TagHTMLConfiguration(
+            slugResolver: { $0.normalizedString().replacingOccurrences(of: "æ", with: "ae") }
+        )
+
+        XCTAssertEqual(website.path(for: Tag("Gæld")), "tags/gaeld")
+        XCTAssertEqual(
+            website.url(for: Tag("Gæld")),
+            URL(string: "https://swiftbysundell.com/tags/gaeld/")
+        )
+    }
+
     func testDefaultURLForTag() {
         XCTAssertEqual(
             website.url(for: Tag("some tag")),
