@@ -82,6 +82,16 @@ final class WebsiteTests: PublishTestCase {
         )
     }
 
+    func testTrailingSlashIsAddedToPathNotQueryOrFragment() {
+        website.url = URL(string: "https://swiftbysundell.com/blog?lang=en#top")!
+        let index = Page(path: "", content: Content())
+
+        XCTAssertEqual(
+            website.url(for: index),
+            URL(string: "https://swiftbysundell.com/blog/?lang=en#top")
+        )
+    }
+
     func testURLForPathHasNoTrailingSlash() {
         XCTAssertEqual(
             website.url(for: Path("images/image.png")),

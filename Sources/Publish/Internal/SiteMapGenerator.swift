@@ -36,7 +36,7 @@ private extension SiteMapGenerator {
 
     func makeSiteMap(for sections: [Section<Site>], pages: [Page], site: Site) -> SiteMap {
         SiteMap(
-            .url(
+            .if(shouldIncludePath(context.index.path), .url(
                 .loc(site.url(for: context.index)),
                 .changefreq(.daily),
                 .priority(1.0),
@@ -44,7 +44,7 @@ private extension SiteMapGenerator {
                     context.index.lastModified,
                     sections.compactMap(\.lastItemModificationDate).max() ?? .distantPast
                 ))
-            ),
+            )),
             .forEach(sections) { section in
                 guard shouldIncludePath(section.path) else {
                     return .empty

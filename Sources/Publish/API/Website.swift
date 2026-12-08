@@ -238,9 +238,13 @@ public extension Website {
 }
 
 private extension Website {
+    /// Adds the slash to the URL's path, leaving any query or fragment untouched.
     func withTrailingSlash(_ url: URL) -> URL {
-        let string = url.absoluteString
-        guard !string.hasSuffix("/") else { return url }
-        return URL(string: string + "/") ?? url
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              !components.percentEncodedPath.hasSuffix("/") else {
+            return url
+        }
+        components.percentEncodedPath += "/"
+        return components.url ?? url
     }
 }
