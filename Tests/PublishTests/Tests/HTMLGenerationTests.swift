@@ -213,6 +213,33 @@ final class HTMLGenerationTests: PublishTestCase {
     }
     
 
+    func testGeneratingTagHTMLWithCustomSlug() throws {
+        htmlFactory.makeTagDetailsHTML = { page, _ in
+            HTML(.body(.text(page.tag.string)))
+        }
+
+        let site = WebsiteStub.WithoutItemMetadata()
+        site.tagHTMLConfig = TagHTMLConfiguration(
+            slugResolver: { $0.normalizedString().replacingOccurrences(of: "æ", with: "ae") }
+        )
+
+        try publishWebsite(
+            site,
+            using: Theme(htmlFactory: htmlFactory),
+            content: [
+                "one/a.md": """
+                    ---
+                    tags: gæld
+                    ---
+                    """
+            ],
+            expectedHTML: [
+                "tags/gaeld/index.html": "gæld",
+                "one/a/index.html": ""
+            ]
+        )
+    }
+
     func testNotGeneratingTagHTMLForIncompatibleTheme() throws {
         htmlFactory.makeTagListHTML = nil
         htmlFactory.makeTagDetailsHTML = nil

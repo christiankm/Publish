@@ -211,7 +211,8 @@ public extension Website {
     /// - parameter tag: The tag to return a path for.
     func path(for tag: Tag) -> Path {
         let basePath = tagHTMLConfig?.basePath ?? .defaultForTagHTML
-        return basePath.appendingComponent(tag.normalizedString())
+        let slug = tagHTMLConfig?.slugResolver(tag) ?? tag.normalizedString()
+        return basePath.appendingComponent(slug)
     }
 
     /// Return the absolute URL for a given tag. Tag pages are folders,
