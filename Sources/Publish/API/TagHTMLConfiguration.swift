@@ -15,7 +15,9 @@ public struct TagHTMLConfiguration {
     /// Any closure used to resolve content for each tag details page.
     public var detailsContentResolver: (Tag) -> Content?
     /// Closure used to turn a tag into the last component of its URL.
-    /// Defaults to `Tag.normalizedString()`.
+    /// Defaults to `Tag.normalizedString()`. It must return a single,
+    /// non-empty path component: an empty slug would write the tag's
+    /// page over the tag list page.
     public var slugResolver: (Tag) -> String
 
     /// Initialize a new configuration instance.
