@@ -50,6 +50,18 @@ final class SiteMapGenerationTests: PublishTestCase {
         XCTAssertLessThan(index.lowerBound, section.lowerBound)
     }
 
+    func testExcludingEverythingAlsoExcludesIndex() throws {
+        let folder = try Folder.createTemporary()
+
+        try publishWebsite(in: folder, using: [
+            .addItem(.stub(withPath: "item")),
+            .generateSiteMap(excluding: [""])
+        ])
+
+        let siteMap = try folder.file(at: "Output/sitemap.xml").readAsString()
+        XCTAssertFalse(siteMap.contains("<loc>"))
+    }
+
     func testExcludingPathsFromSiteMap() throws {
         let folder = try Folder.createTemporary()
 

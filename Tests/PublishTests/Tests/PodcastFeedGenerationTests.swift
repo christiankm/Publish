@@ -105,6 +105,22 @@ final class PodcastFeedGenerationTests: PublishTestCase {
         XCTAssertNotEqual(feedB, feedC)
     }
 
+    func testNotReusingFeedCacheWrittenBeforeCacheVersioning() throws {
+        let folder = try Folder.createTemporary()
+        let contentFile = try folder.createFile(at: "Content/one/item.md")
+        try contentFile.write(makeStubbedAudioMetadata())
+
+        try generateFeed(in: folder)
+        try replaceFeedCacheWithPreVersioningCache(in: folder, stepFolder: "generate-podcast-feed")
+
+        let newDate = Date().addingTimeInterval(60 * 60)
+        try generateFeed(in: folder, date: newDate)
+        let feed = try folder.file(at: "Output/feed.rss").readAsString()
+
+        XCTAssertNotEqual(feed, "STALE FEED")
+        XCTAssertTrue(feed.contains("/one/item/</link>"))
+    }
+
     func testNotReusingPreviousFeedIfConfigChanged() throws {
         let folder = try Folder.createTemporary()
         let contentFile = try folder.createFile(at: "Content/one/item.md")
@@ -213,5 +229,17 @@ private extension PodcastFeedGenerationTests {
                 date: date
             )
         ], content: content)
+    }
+
+    /// Rewrites the step's feed cache as a cache written before cache versioning,
+    /// with a stale feed body, so the test can check that it is not reused.
+    func replaceFeedCacheWithPreVersioningCache(in folder: Folder, stepFolder: String) throws {
+        let cacheFile = try folder.file(at: ".publish/Caches/\(stepFolder)/feed")
+        var cache = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: cacheFile.read()) as? [String: Any]
+        )
+        cache.removeValue(forKey: "formatVersion")
+        cache["feed"] = "STALE FEED"
+        try cacheFile.write(JSONSerialization.data(withJSONObject: cache))
     }
 }

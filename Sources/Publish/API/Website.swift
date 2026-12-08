@@ -216,6 +216,9 @@ public extension Website {
 
     /// Return the absolute URL for a given tag. Tag pages are folders,
     /// so the URL ends with a trailing slash.
+    ///
+    /// - note: Like `url(for: Location)`, this assumes HTML is generated with
+    ///   `HTMLFileMode.foldersAndIndexFiles`, the default.
     /// - parameter tag: The tag to return a URL for.
     func url(for tag: Tag) -> URL {
         withTrailingSlash(url(for: path(for: tag)))
@@ -231,6 +234,12 @@ public extension Website {
     /// Return the absolute URL for a given location. Locations are generated
     /// as folders (`path/index.html`), so the URL ends with a trailing slash,
     /// which avoids a redirect on hosts that enforce one.
+    ///
+    /// - note: This fork assumes HTML is generated with
+    ///   `HTMLFileMode.foldersAndIndexFiles`, the default. The sitemap and
+    ///   `Node.href(_: Path)` make the same assumption. With
+    ///   `HTMLFileMode.standAloneFiles`, pages are written as `path.html`,
+    ///   so these slashed URLs point at folders that don't exist.
     /// - parameter location: The location to return a URL for.
     func url(for location: Location) -> URL {
         withTrailingSlash(url(for: location.path))
@@ -238,9 +247,13 @@ public extension Website {
 }
 
 private extension Website {
+    /// Adds the slash to the URL's path, leaving any query or fragment untouched.
     func withTrailingSlash(_ url: URL) -> URL {
-        let string = url.absoluteString
-        guard !string.hasSuffix("/") else { return url }
-        return URL(string: string + "/") ?? url
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              !components.percentEncodedPath.hasSuffix("/") else {
+            return url
+        }
+        components.percentEncodedPath += "/"
+        return components.url ?? url
     }
 }

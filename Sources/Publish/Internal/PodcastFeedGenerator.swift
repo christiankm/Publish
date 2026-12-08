@@ -27,7 +27,9 @@ internal struct PodcastFeedGenerator<Site: Website> where Site.ItemMetadata: Pod
         }
 
         if let date = context.lastGenerationDate, let cache = oldCache {
-            if cache.config == config, cache.itemCount == items.count {
+            if cache.formatVersion == Cache.currentFormatVersion,
+               cache.config == config,
+               cache.itemCount == items.count {
                 let newlyModifiedItem = items.first { $0.lastModified > date }
 
                 guard newlyModifiedItem != nil else {
@@ -39,7 +41,12 @@ internal struct PodcastFeedGenerator<Site: Website> where Site.ItemMetadata: Pod
         let feed = try await makeFeed(containing: items, section: section)
             .render(indentedBy: config.indentation)
 
-        let newCache = Cache(config: config, feed: feed, itemCount: items.count)
+        let newCache = Cache(
+            formatVersion: Cache.currentFormatVersion,
+            config: config,
+            feed: feed,
+            itemCount: items.count
+        )
         try cacheFile.write(newCache.encoded())
         try outputFile.write(feed)
     }
@@ -47,6 +54,12 @@ internal struct PodcastFeedGenerator<Site: Website> where Site.ItemMetadata: Pod
 
 private extension PodcastFeedGenerator {
     struct Cache: Codable {
+        /// Bump when the generated feed changes for the same input, so caches
+        /// written by an earlier version are regenerated instead of reused.
+        /// 2: item links gained a trailing slash.
+        static var currentFormatVersion: Int { 2 }
+
+        let formatVersion: Int
         let config: PodcastFeedConfiguration<Site>
         let feed: String
         let itemCount: Int
