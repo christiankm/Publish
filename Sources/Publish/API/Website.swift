@@ -214,10 +214,11 @@ public extension Website {
         return basePath.appendingComponent(tag.normalizedString())
     }
 
-    /// Return the absolute URL for a given tag.
+    /// Return the absolute URL for a given tag. Tag pages are folders,
+    /// so the URL ends with a trailing slash.
     /// - parameter tag: The tag to return a URL for.
     func url(for tag: Tag) -> URL {
-        url(for: path(for: tag))
+        withTrailingSlash(url(for: path(for: tag)))
     }
 
     /// Return the absolute URL for a given path.
@@ -227,9 +228,19 @@ public extension Website {
         return url.appendingPathComponent(path.string)
     }
 
-    /// Return the absolute URL for a given location.
+    /// Return the absolute URL for a given location. Locations are generated
+    /// as folders (`path/index.html`), so the URL ends with a trailing slash,
+    /// which avoids a redirect on hosts that enforce one.
     /// - parameter location: The location to return a URL for.
     func url(for location: Location) -> URL {
-        url(for: location.path)
+        withTrailingSlash(url(for: location.path))
+    }
+}
+
+private extension Website {
+    func withTrailingSlash(_ url: URL) -> URL {
+        let string = url.absoluteString
+        guard !string.hasSuffix("/") else { return url }
+        return URL(string: string + "/") ?? url
     }
 }

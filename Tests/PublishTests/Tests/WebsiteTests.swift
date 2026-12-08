@@ -46,7 +46,7 @@ final class WebsiteTests: PublishTestCase {
     func testDefaultURLForTag() {
         XCTAssertEqual(
             website.url(for: Tag("some tag")),
-            URL(string: "https://swiftbysundell.com/tags/some-tag")
+            URL(string: "https://swiftbysundell.com/tags/some-tag/")
         )
     }
 
@@ -55,7 +55,7 @@ final class WebsiteTests: PublishTestCase {
 
         XCTAssertEqual(
             website.url(for: Tag("some tag")),
-            URL(string: "https://swiftbysundell.com/custom/some-tag")
+            URL(string: "https://swiftbysundell.com/custom/some-tag/")
         )
     }
 
@@ -78,7 +78,14 @@ final class WebsiteTests: PublishTestCase {
 
         XCTAssertEqual(
             website.url(for: page),
-            URL(string: "https://swiftbysundell.com/mypage")
+            URL(string: "https://swiftbysundell.com/mypage/")
+        )
+    }
+
+    func testURLForPathHasNoTrailingSlash() {
+        XCTAssertEqual(
+            website.url(for: Path("images/image.png")),
+            URL(string: "https://swiftbysundell.com/images/image.png")
         )
     }
 }
